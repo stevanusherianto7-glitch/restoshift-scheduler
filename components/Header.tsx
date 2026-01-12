@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, ArrowLeft, FileText, CalendarDays } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileText, CalendarDays } from 'lucide-react';
 import GlossyButton from './GlossyButton';
 import { ShiftType } from '../types';
 
@@ -26,10 +26,7 @@ const Header: React.FC<HeaderProps> = ({ onExportPDF, onExportPatternPDF, curren
 
       {/* Top Nav Row */}
       <div className="relative flex items-center mb-6 mt-2">
-        <button className="p-2 rounded-xl bg-slate-800/50 border border-slate-700 text-yellow-500 hover:bg-slate-700 transition-colors active:scale-95">
-          <ArrowLeft size={20} />
-        </button>
-        <div className="ml-4">
+        <div>
           <h1 className="text-xl font-bold text-white">Rencana Jadwal Shift</h1>
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" />

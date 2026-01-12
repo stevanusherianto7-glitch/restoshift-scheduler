@@ -263,8 +263,8 @@ const App: React.FC = () => {
           if (shift === ShiftType.LIBUR) fillColor = [239, 68, 68];
           return {
             content: config.code,
-            // FIX: Cast halign to HAlignType and use `as const` for textColor to ensure it is a tuple.
-            styles: { halign: 'center' as HAlignType, fillColor, textColor: [255, 255, 255] as const, fontStyle: 'bold' as FontStyle }
+            // FIX: Remove `as const` from textColor as jspdf-autotable expects a mutable array for colors.
+            styles: { halign: 'center' as HAlignType, fillColor, textColor: [255, 255, 255], fontStyle: 'bold' as FontStyle }
           };
         })
       ];
@@ -393,8 +393,8 @@ const App: React.FC = () => {
           if (shift === ShiftType.LIBUR) fillColor = [239, 68, 68];
           return {
             content: config.code,
-            // FIX: Cast halign to HAlignType and use `as const` for textColor to ensure it is a tuple.
-            styles: { halign: 'center' as HAlignType, fillColor, textColor: [255, 255, 255] as const, fontStyle: 'bold' as FontStyle }
+            // FIX: Remove `as const` from textColor as jspdf-autotable expects a mutable array for colors.
+            styles: { halign: 'center' as HAlignType, fillColor, textColor: [255, 255, 255], fontStyle: 'bold' as FontStyle }
           };
         })
       ];
