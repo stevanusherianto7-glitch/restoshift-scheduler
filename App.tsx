@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-// FIX: Import FontStyle type to fix type errors in autoTable options.
-import type { FontStyle } from 'jspdf-autotable';
+// FIX: Import additional types from jspdf-autotable to fix type errors.
+import type { FontStyle, HAlignType, VAlignType } from 'jspdf-autotable';
 import { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, VerticalAlign, PageOrientation } from 'docx';
 import Header from './components/Header';
 import ScheduleGrid from './components/ScheduleGrid';
@@ -227,10 +227,10 @@ const App: React.FC = () => {
 
     const tableHead = [
       [
-        // FIX: Cast fontStyle to FontStyle to satisfy TypeScript
-        { content: 'Nama', styles: { halign: 'left', fontStyle: 'bold' as FontStyle, valign: 'middle' } },
-        // FIX: Cast fontStyle to FontStyle to satisfy TypeScript
-        { content: 'Role', styles: { halign: 'left', fontStyle: 'bold' as FontStyle, valign: 'middle' } },
+        // FIX: Cast halign and valign to their respective types for jspdf-autotable
+        { content: 'Nama', styles: { halign: 'left' as HAlignType, fontStyle: 'bold' as FontStyle, valign: 'middle' as VAlignType } },
+        // FIX: Cast halign and valign to their respective types for jspdf-autotable
+        { content: 'Role', styles: { halign: 'left' as HAlignType, fontStyle: 'bold' as FontStyle, valign: 'middle' as VAlignType } },
         ...monthDates.map(d => {
           const isWeekend = d.dayName === 'MIN' || d.dayName === 'SAB';
           // FIX: Explicitly type fillColor and textColor as a tuple of 3 numbers to match jspdf-autotable's `Color` type.
@@ -238,8 +238,9 @@ const App: React.FC = () => {
           const textColor: [number, number, number] = isWeekend ? [127, 29, 29] : [51, 65, 85];
           return {
             content: `${d.dayName}\n${d.dayNum}`,
+            // FIX: Cast halign and valign to their respective types for jspdf-autotable
             styles: { 
-              halign: 'center', valign: 'middle', fontSize: 6, fontStyle: 'bold' as FontStyle,
+              halign: 'center' as HAlignType, valign: 'middle' as VAlignType, fontSize: 6, fontStyle: 'bold' as FontStyle,
               fillColor,
               textColor,
             } 
@@ -262,8 +263,8 @@ const App: React.FC = () => {
           if (shift === ShiftType.LIBUR) fillColor = [239, 68, 68];
           return {
             content: config.code,
-            // FIX: Cast fontStyle to FontStyle to satisfy TypeScript
-            styles: { halign: 'center', fillColor, textColor: [255, 255, 255], fontStyle: 'bold' as FontStyle }
+            // FIX: Cast halign to HAlignType and use `as const` for textColor to ensure it is a tuple.
+            styles: { halign: 'center' as HAlignType, fillColor, textColor: [255, 255, 255] as const, fontStyle: 'bold' as FontStyle }
           };
         })
       ];
@@ -271,7 +272,8 @@ const App: React.FC = () => {
 
     autoTable(doc, {
       head: tableHead, body: tableBody, startY: 35, theme: 'grid',
-      styles: { fontSize: 8, cellPadding: 1.2, valign: 'middle', lineColor: [226, 232, 240], lineWidth: 0.1 },
+      // FIX: Cast valign to VAlignType to satisfy TypeScript
+      styles: { fontSize: 8, cellPadding: 1.2, valign: 'middle' as VAlignType, lineColor: [226, 232, 240], lineWidth: 0.1 },
       headStyles: { fillColor: [255, 255, 255], textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.2, minCellHeight: 10 },
       columnStyles: { 0: { cellWidth: 25 }, 1: { cellWidth: 15 } }
     });
@@ -353,10 +355,10 @@ const App: React.FC = () => {
 
     const tableHead = [
       [
-        // FIX: Cast fontStyle to FontStyle to satisfy TypeScript
-        { content: 'Nama', styles: { halign: 'left', fontStyle: 'bold' as FontStyle, valign: 'middle' } },
-        // FIX: Cast fontStyle to FontStyle to satisfy TypeScript
-        { content: 'Role', styles: { halign: 'left', fontStyle: 'bold' as FontStyle, valign: 'middle' } },
+        // FIX: Cast halign and valign to their respective types for jspdf-autotable
+        { content: 'Nama', styles: { halign: 'left' as HAlignType, fontStyle: 'bold' as FontStyle, valign: 'middle' as VAlignType } },
+        // FIX: Cast halign and valign to their respective types for jspdf-autotable
+        { content: 'Role', styles: { halign: 'left' as HAlignType, fontStyle: 'bold' as FontStyle, valign: 'middle' as VAlignType } },
         ...daysOfWeek.map(day => {
           const isWeekend = day === 'MIN' || day === 'SAB';
           // FIX: Explicitly type fillColor and textColor as a tuple of 3 numbers to match jspdf-autotable's `Color` type.
@@ -364,8 +366,9 @@ const App: React.FC = () => {
           const textColor: [number, number, number] = isWeekend ? [127, 29, 29] : [51, 65, 85];
           return {
             content: day,
+            // FIX: Cast halign and valign to their respective types for jspdf-autotable
             styles: { 
-              halign: 'center', valign: 'middle', fontSize: 8, fontStyle: 'bold' as FontStyle,
+              halign: 'center' as HAlignType, valign: 'middle' as VAlignType, fontSize: 8, fontStyle: 'bold' as FontStyle,
               fillColor,
               textColor
             } 
@@ -390,8 +393,8 @@ const App: React.FC = () => {
           if (shift === ShiftType.LIBUR) fillColor = [239, 68, 68];
           return {
             content: config.code,
-            // FIX: Cast fontStyle to FontStyle to satisfy TypeScript
-            styles: { halign: 'center', fillColor, textColor: [255, 255, 255], fontStyle: 'bold' as FontStyle }
+            // FIX: Cast halign to HAlignType and use `as const` for textColor to ensure it is a tuple.
+            styles: { halign: 'center' as HAlignType, fillColor, textColor: [255, 255, 255] as const, fontStyle: 'bold' as FontStyle }
           };
         })
       ];
@@ -399,7 +402,8 @@ const App: React.FC = () => {
 
     autoTable(doc, {
       head: tableHead, body: tableBody, startY: 35, theme: 'grid',
-      styles: { fontSize: 8, cellPadding: 2, valign: 'middle', lineColor: [226, 232, 240], lineWidth: 0.1 },
+      // FIX: Cast valign to VAlignType to satisfy TypeScript
+      styles: { fontSize: 8, cellPadding: 2, valign: 'middle' as VAlignType, lineColor: [226, 232, 240], lineWidth: 0.1 },
       headStyles: { fillColor: [255, 255, 255], textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.2, minCellHeight: 10 },
       columnStyles: { 0: { cellWidth: 35 }, 1: { cellWidth: 20 } }
     });

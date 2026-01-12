@@ -12,16 +12,16 @@ interface ScheduleGridProps {
 const ScheduleGrid: React.FC<ScheduleGridProps> = ({ employees, shifts, dates, onShiftClick }) => {
   return (
     <div className="px-4 -mt-6 pb-32 relative z-20">
-      <div className="bg-[#FFFDF7] rounded-3xl shadow-xl border border-stone-200/60 min-h-[500px] flex flex-col">
+      <div className="bg-[#FFFDF7] rounded-3xl shadow-xl border border-stone-200/60 min-h-[500px] flex flex-col overflow-hidden">
         
-        {/* Scrollable Container */}
-        <div className="overflow-x-auto custom-scrollbar touch-pan-x">
-          <div className="min-w-max">
+        {/* Scrollable Container for both X and Y axis */}
+        <div className="overflow-auto flex-1 custom-scrollbar touch-pan-x touch-pan-y">
+          <div className="min-w-max relative">
             
-            {/* Table Header */}
-            <div className="flex border-b border-stone-100 bg-[#FFFDF7]">
-              {/* Sticky Name Header - Reduced width from w-48 to w-32 */}
-              <div className="sticky left-0 bg-[#FFFDF7] z-30 w-32 p-3 flex items-end pb-2 border-r border-stone-100/50 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]">
+            {/* Table Header - Now sticky */}
+            <div className="flex border-b border-stone-100 bg-[#FFFDF7] sticky top-0 z-40">
+              {/* Sticky Name Header - z-index increased to be on top of the sticky row */}
+              <div className="sticky left-0 bg-[#FFFDF7] z-50 w-32 p-3 flex items-end pb-2 border-r border-stone-100/50 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]">
                 <span className="text-indigo-900 font-bold text-sm">Nama</span>
               </div>
               
@@ -47,7 +47,7 @@ const ScheduleGrid: React.FC<ScheduleGridProps> = ({ employees, shifts, dates, o
               {employees.map((emp) => (
                 <div key={emp.id} className="flex hover:bg-stone-50 transition-colors group">
                   
-                  {/* Sticky Employee Name - Reduced width from w-48 to w-32 */}
+                  {/* Sticky Employee Name */}
                   <div className="sticky left-0 bg-[#FFFDF7] group-hover:bg-stone-50 z-20 w-32 p-3 flex flex-col justify-center border-r border-stone-100/50 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)] transition-colors">
                     <span className="font-bold text-slate-900 text-sm truncate">{emp.name}</span>
                     <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider truncate">{emp.role}</span>
