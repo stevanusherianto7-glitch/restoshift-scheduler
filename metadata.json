@@ -1,0 +1,5 @@
+{
+  "name": "RestoShift Scheduler",
+  "description": "A high-fidelity shift scheduling interface for restaurant management featuring shift editing, glossy UI elements, and interactive modals.",
+  "requestFramePermissions": []
+}
