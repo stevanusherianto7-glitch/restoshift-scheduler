@@ -13,6 +13,13 @@ import PatternManager from './components/PatternManager';
 import { MOCK_EMPLOYEES, generateMonthDates, SHIFT_CONFIGS, INITIAL_WEEKLY_PATTERN, generateShiftsFromPattern } from './constants';
 import { ShiftType, EditModalState, Employee } from './types';
 
+// Minimal type definition for the PWA beforeinstallprompt event
+interface BeforeInstallPromptEvent extends Event {
+  readonly platforms: string[];
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
 const App: React.FC = () => {
   // State for Navigation ('home' | 'employees' | 'pattern')
   const [currentView, setCurrentView] = useState<'home' | 'employees' | 'pattern'>('home');
@@ -43,6 +50,11 @@ const App: React.FC = () => {
 
   const [currentDate, setCurrentDate] = useState(new Date(2026, 0, 1));
 
+  // PWA offline / install state
+  const [isOffline, setIsOffline] = useState<boolean>(typeof navigator !== 'undefined' ? !navigator.onLine : false);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstallReady, setIsInstallReady] = useState(false);
+
   // Initialize shifts from localStorage, or start with an empty object
   const [shifts, setShifts] = useState<Record<string, Record<string, ShiftType>>>(() => {
     try {
@@ -53,6 +65,45 @@ const App: React.FC = () => {
       return {};
     }
   });
+
+  // Listen to online / offline changes
+  useEffect(() => {
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  // Handle PWA beforeinstallprompt & appinstalled
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (event: Event) => {
+      const e = event as BeforeInstallPromptEvent;
+      e.preventDefault();
+      setDeferredPrompt(e);
+      setIsInstallReady(true);
+      console.log('PWA install prompt available');
+    };
+
+    const handleAppInstalled = () => {
+      console.log('PWA installed successfully');
+      setDeferredPrompt(null);
+      setIsInstallReady(false);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
 
   // Effect to save employees to localStorage whenever they change
   useEffect(() => {
@@ -452,12 +503,34 @@ const App: React.FC = () => {
 
   const currentEmployee = employees.find(e => e.id === modalState.employeeId);
 
+  const handleInstallClick = async () => {
+    if (!deferredPrompt) return;
+    try {
+      await deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+    } catch (error) {
+      console.error('PWA install prompt error', error);
+    } finally {
+      setDeferredPrompt(null);
+      setIsInstallReady(false);
+    }
+  };
+
   const renderContent = () => {
     switch (currentView) {
       case 'home':
         return (
           <>
-            <Header onExportPDF={handleExportPDF} onExportPatternPDF={handleExportPatternPDF} currentDate={currentDate} onPreviousMonth={handlePreviousMonth} onNextMonth={handleNextMonth} />
+            <Header
+              onExportPDF={handleExportPDF}
+              onExportPatternPDF={handleExportPatternPDF}
+              currentDate={currentDate}
+              onPreviousMonth={handlePreviousMonth}
+              onNextMonth={handleNextMonth}
+              isOffline={isOffline}
+              isInstallReady={isInstallReady}
+              onInstallClick={handleInstallClick}
+            />
             <main className="relative pb-32 flex-1">
               <ScheduleGrid employees={employees} shifts={shifts} dates={monthDates} onShiftClick={handleOpenModal} />
             </main>

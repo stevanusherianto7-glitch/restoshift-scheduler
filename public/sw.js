@@ -1,4 +1,4 @@
-const CACHE_NAME = 'restoshift-v2';
+const CACHE_NAME = 'restoshift-v3';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -8,7 +8,8 @@ const ASSETS_TO_CACHE = [
   '/icons/icon-512.png',
   '/icons/icon-maskable-192.png',
   '/icons/icon-maskable-512.png',
-  '/manifest.json'
+  '/manifest.webmanifest',
+  '/index.css'
 ];
 
 // Install event - cache assets
